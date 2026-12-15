@@ -146,7 +146,7 @@ export function doomDot(c: Ctx, x: number, y: number, s = 1) {
   pixel('#d4ffa3', 2, -2, 2, 1)
   pixel('#466158', -2, 3, 4, 1)
 }
-export function castle(c: Ctx, w: number, h: number, variant = 0) {
+export function castle(c: Ctx, w: number, h: number, variant = 0, seconds = 0) {
   const rng = random(958 + variant)
   const sky = c.createLinearGradient(0,0,0,h)
   sky.addColorStop(0,'#071812'); sky.addColorStop(.59,'#174f38'); sky.addColorStop(1,'#060b0a')
@@ -159,7 +159,8 @@ export function castle(c: Ctx, w: number, h: number, variant = 0) {
   }
   for(let i=0;i<155;i++){
     const x=rng()*w,y=rng()*h*.77
-    rect(c,i%7?'#3f7251':'#98bb77',x,y,i%7?1:2,1)
+    const sparkle=i%7===0&&Math.sin(seconds*1.6+i)>.9
+    rect(c,sparkle?'#e0ffc0':i%7?'#3f7251':'#98bb77',x,y,i%7?1:2,1)
   }
   for(let i=0;i<46;i++){
     const x=rng()*w, y=(.27+rng()*.54)*h
@@ -182,6 +183,19 @@ export function castle(c: Ctx, w: number, h: number, variant = 0) {
     if(peak){
       for(let j=0;j<15;j++) rect(c,'#080f11',x+tw/2-(j+1)*tw/30,y-(15-j)*u,(j+1)*tw/15,u)
       rect(c,'#172f28',x+tw/2-u,y-21*u,2*u,7*u)
+      if(!variant){
+        const beaconX=x+tw/2, beaconY=y-21*u
+        const pulse=Math.max(0,Math.cos(seconds*2.1+offset))**4
+        c.save()
+        c.globalAlpha=.2+.8*pulse
+        const glow=c.createRadialGradient(beaconX,beaconY,0,beaconX,beaconY,10*u)
+        glow.addColorStop(0,'#ff493c')
+        glow.addColorStop(1,'#ff493c00')
+        c.fillStyle=glow
+        c.fillRect(beaconX-10*u,beaconY-10*u,20*u,20*u)
+        rect(c,'#ff7962',beaconX-u,beaconY-u,2*u,2*u)
+        c.restore()
+      }
     } else {
       for(let j=0;j<wide;j+=7) rect(c,'#080f11',x+j*u,y-4*u,4*u,8*u)
     }
@@ -189,7 +203,15 @@ export function castle(c: Ctx, w: number, h: number, variant = 0) {
       const wx=x+(5+j*12)*u, wy=y+(17+row*20)*u
       if(wy>h*.89) continue
       rect(c,'#244a39',wx,wy,4*u,8*u)
-      rect(c,(row+j+top)%3===0?'#be5341':'#73aa61',wx+u,wy+u,2*u,6*u)
+      const warm=(row+j+top)%3===0
+      const light=Math.sin(seconds*(.7+row*.13)+offset+row*7+j*4)
+      const color=warm?'#be5341':'#73aa61'
+      rect(c,color,wx+u,wy+u,2*u,6*u)
+      if(!variant){
+        c.globalAlpha=Math.abs(light)**3*.85
+        rect(c,light<0?'#112920':warm?'#ffb373':'#bbff9d',wx+u,wy+u,2*u,6*u)
+        c.globalAlpha=1
+      }
     }
     for(let j=0;j<12;j++){
       const yy=y+(12+j*7)*u

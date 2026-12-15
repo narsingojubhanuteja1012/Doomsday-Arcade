@@ -28,9 +28,11 @@ export const optic: GameInfo = {
   guide: {
     touch: 'Use the D-pad to move. Hold Fire to keep shooting while you steer.',
     steps: [
-      'Line Cyclops up beneath a Doctor Doom dot and fire upward.',
-      'Dodge between dots as they get faster. Each hit costs one of your three hearts, with a brief recovery window after a hit.',
-      'Score 100 points for each dot you blast and one point per second you survive. Your best score saves automatically.'
+      '<strong>First shot.</strong> Start firing immediately. The first dot is directly above Cyclops. Your blasts always travel straight up, even while you move.',
+      '<strong>Find a safe lane.</strong> Stay near the bottom for more reaction time. Watch for dots drifting sideways and bouncing off the edges. You can let a dot pass below you safely.',
+      '<strong>Watch for pairs.</strong> After 16 seconds, two dots can arrive together. Keep firing while you slide toward a gap between them.',
+      '<strong>Recover after a hit.</strong> Contact costs one heart. Yellow corners mark 1.25 seconds of protection. Use that time to move clear before the corners disappear.',
+      '<strong>Beat your record.</strong> The run ends on your third hit. Each destroyed dot earns 100 points, plus one point per full second survived. Five dots in 30 seconds gives you 530 points.'
     ]
   },
   actions: [['up', '▲'], ['left', '◀'], ['down', '▼'], ['right', '▶'], ['fire', 'Fire']],

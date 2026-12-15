@@ -272,11 +272,13 @@ export const dungeon: GameInfo={
   guide:{
     touch:'Hold Left or Right to walk. Tap Interact at a key, power core, door, stair landing, or cage. Up and Down also work at stairs. Tap Map to check your route.',
     steps:[
-      'Start in Watch Hall and free Captain America. Take the stairs down to the Quartermaster for the brass key.',
-      'Collect the brass, emerald, and violet keys and look for matching letters on the doors. Keys stay with Thor after use. A stair’s other end may be in a different room.',
-      'Look for cyan power cores in the upper galleries or on the map. Each core delays Doom by six seconds.',
-      'Cross laser gates when the light is cyan. Yellow warns that the beam is about to turn red. Use Vault Control in the Royal Gallery to unlock Cyclops’s room.',
-      'Find all four cages before Doom reaches the Iron Vault. Move past wards when they go dark. Wards and drones cost five seconds on contact.'
+      '<strong>Read the map.</strong> Doom reaches the vault in 85 seconds. Open the map to freeze the countdown. The yellow square marks Thor, red marks Doom and the connecting lines show stairways. Getting caught by Doom ends the rescue immediately.',
+      '<strong>Watch Hall.</strong> Walk right to Captain America and interact at his cage. Take the cyan core, then descend the first stairs. Walk left for the brass key. Return upstairs and open the B door.',
+      '<strong>Flooded Cells.</strong> Take the Armory stairs down. Walk right to collect the emerald key, free Wolverine and open the E door. Keys work on both floors and stay in your inventory.',
+      '<strong>Arc Furnace.</strong> Continue right through Pump Tunnels. Interact to open even unmarked doors. Take the violet key, free Human Torch and climb the stairs to Forge Walk.',
+      '<strong>Buy extra time.</strong> Each upper-floor core holds Doom for six seconds. Find all three in Watch Hall, Guard Gallery and Royal Gallery for 18 extra seconds. From Forge Walk, backtrack left for the Guard Gallery core.',
+      '<strong>Cross safely.</strong> Cross lasers on cyan. Yellow warns that red is coming. Wait for floor spikes to retract and patrol drones to pass. A hazard hit takes five seconds off the countdown and adds five seconds to your rescue time.',
+      '<strong>Iron Vault.</strong> Open the V door to Royal Gallery. Interact with Vault Control, marked ! on the map, then open the vault door. Free Cyclops to finish if all three other portraits are checked.'
     ]
   },
   actions:[['up','▲'],['left','◀'],['down','▼'],['right','▶'],['use','Interact'],['map','Map']],

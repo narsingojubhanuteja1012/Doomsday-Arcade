@@ -61,9 +61,13 @@ export const runner:GameInfo={
  guide:{
   touch:'Tap Jump / Web to jump. Lift your finger, then press and hold it again while airborne to swing. Release to launch. Hold Duck until you pass a hanging sign.',
   steps:[
-   'Spider-Man runs automatically. Jump over low crates. Hold Duck under overhead signs, then release once you’re clear.',
-   'Jump near the gold stripe at a wide gap. Press and hold the jump button again when a gold anchor is highlighted. At the Storm Bridge stripe, jump and wait until near the top of the jump before attaching to the first anchor for the upper route.',
-   'Duck under green beams and jump over the marked debris zones. Hits and falls fill the Doom meter. A fall sends you to the last rooftop checkpoint you reached.'
+   '<strong>First gap.</strong> Spider-Man runs automatically. The gold stripe on the roof marks your takeoff point. Tap Jump there and release. While airborne, press again and hold when the diamond ahead turns gold.',
+   '<strong>Release the web.</strong> Keep holding as you swing under the diamond. Release just after passing it to fly forward. If the web fails to appear, check that you lifted your finger or released Space between presses.',
+   '<strong>Read the obstacles.</strong> Jump just before a wooden crate. Hold Duck before an overhead sign and stay low until you clear its far edge.',
+   '<strong>Watch Doom’s warnings.</strong> A thin green line signals a beam. Duck until it disappears. An orange zone labeled DEBRIS marks the impact area. Jump over it as you approach.',
+   '<strong>Choose a bridge route.</strong> Keep running on the lower deck for the easier path. For the faster upper deck, jump at the Storm Bridge gold stripe, wait until near the top of your jump, then hold the web through the upswing. Jump the short gaps between upper roofs.',
+   '<strong>Read the HUD.</strong> The percentage shows distance traveled. The DOOM bar shows how close Doom is. Crates and signs add 16 percentage points, attacks add 23 and falls add 26. Clean running slowly drains the bar. A full bar ends the chase.',
+   '<strong>Reach extraction.</strong> A fall returns you to your last rooftop checkpoint. At the final wide gap, jump at gold and hold the web through the long arc. Land on the last roof and run into the purple portal to save your escape time.'
   ]
  },
  actions:[['duck','Duck'],['fire','Jump / Web']],width:W,height:H,

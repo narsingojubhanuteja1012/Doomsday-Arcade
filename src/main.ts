@@ -36,10 +36,13 @@ function enableAudio(){
   audio??=new AudioContext()
   if(audio.state==='suspended')void audio.resume().catch(()=>{})
 }
+function soundButton(){
+  return '<button class="sound" type="button" aria-label="Mute sound" aria-pressed="'+muted+'">'+icon(muted?'mute':'sound')+'</button>'
+}
 function header(onHome:boolean){
-  return '<header class="top"><div class="shell top-inner"><a class="brand" href="/" data-route><img src="/arcade-icon.svg" width="28" height="28" alt="">'+
-    '<b>DOOMSDAY <em>ARCADE</em></b></a><div class="top-end">'+(onHome?'<a class="nav-games" href="#games">THE GAMES</a><a class="nav-guide" href="#how-to-play">HOW TO PLAY</a>':'<a class="nav-games" href="/" data-route>THE ARCADE</a>')+
-    '<button class="sound" type="button" aria-label="Mute sound" aria-pressed="'+muted+'">'+icon(muted?'mute':'sound')+'</button></div></div></header>'
+  return '<header class="top'+(onHome?'':' game-top')+'"><div class="shell top-inner"><a class="brand" href="/" data-route><img src="/arcade-icon.svg" width="28" height="28" alt="">'+
+    '<b>DOOMSDAY <em>ARCADE</em></b></a><div class="top-end">'+(onHome?'<a class="nav-games" href="#games">THE GAMES</a><a class="nav-guide" href="#how-to-play">HOW TO PLAY</a>'+soundButton():'<a class="nav-games" href="/" data-route>THE ARCADE</a>')+
+    '</div></div></header>'
 }
 function bindSound(){
   const button=app.querySelector<HTMLButtonElement>('.sound')!
@@ -113,8 +116,65 @@ function home(){
     '<a class="play-link" href="'+url(g)+'" data-route aria-label="Play '+g.title+'">'+icon('play')+' PLAY '+icon('arrow')+'</a></div></article>').join('')+
     '</div></section>'+storySection()+'<section class="guides" id="how-to-play" aria-labelledby="guides-title">'+
     '<div class="section-head"><h2 id="guides-title">HOW TO PLAY</h2></div><div class="guide-grid">'+games.map(g=>guide(g)).join('')+'</div></section></main>'+footer
-  app.querySelectorAll<HTMLCanvasElement>('.hero-scene,.story-castle').forEach(scene=>castle(scene.getContext('2d')!,scene.width,scene.height))
-  app.querySelectorAll<HTMLCanvasElement>('[data-word]').forEach((canvas,i)=>wordmark(canvas.getContext('2d')!,canvas.dataset.word!,i?'#8fe4a6':'#f1efdc',4))
+  const heroScene=app.querySelector<HTMLCanvasElement>('.hero-scene')!
+  const storyScene=app.querySelector<HTMLCanvasElement>('.story-castle')!
+  const drawCastle=(seconds:number)=>castle(heroScene.getContext('2d')!,heroScene.width,heroScene.height,0,seconds)
+  drawCastle(0)
+  castle(storyScene.getContext('2d')!,storyScene.width,storyScene.height)
+  const words=app.querySelectorAll<HTMLCanvasElement>('[data-word]')
+  function drawTitle(shift=0){
+    words.forEach((canvas,i)=>{
+      const ctx=canvas.getContext('2d')!
+      ctx.clearRect(0,0,canvas.width,canvas.height)
+      wordmark(ctx,canvas.dataset.word!,i?'#8fe4a6':'#f1efdc',4)
+      if(!shift)return
+      const offset=i?-shift:shift
+      const row=offset>0?8:16
+      // Move a single pixel row of the lettering and leave a split-color edge.
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(0,row,canvas.width,4)
+      ctx.clip()
+      ctx.clearRect(0,row,canvas.width,4)
+      ctx.translate(offset,0)
+      wordmark(ctx,canvas.dataset.word!,offset>0?'#ff5966':'#52efff',4)
+      ctx.translate(-Math.sign(offset),0)
+      wordmark(ctx,canvas.dataset.word!,i?'#8fe4a6':'#f1efdc',4)
+      ctx.restore()
+    })
+  }
+  drawTitle()
+  let visible=false
+  let timer:number|undefined
+  function updateLights(){
+    window.clearInterval(timer)
+    drawTitle()
+    if(reduce.matches)drawCastle(0)
+    else if(visible&&!document.hidden){
+      let tick=0
+      timer=window.setInterval(()=>{
+        drawCastle(performance.now()/1000)
+        tick=(tick+1)%48
+        if(tick===12)drawTitle(4)
+        if(tick===13)drawTitle(-3)
+        if(tick===14)drawTitle()
+      },125)
+    }
+  }
+  const observer=new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting
+    updateLights()
+  })
+  observer.observe(heroScene)
+  reduce.addEventListener('change',updateLights)
+  document.addEventListener('visibilitychange',updateLights)
+  cleanup=()=>{
+    visible=false
+    observer.disconnect()
+    window.clearInterval(timer)
+    reduce.removeEventListener('change',updateLights)
+    document.removeEventListener('visibilitychange',updateLights)
+  }
   app.querySelectorAll<HTMLCanvasElement>('[data-preview]').forEach((canvas,i)=>{
     const ctx=canvas.getContext('2d')!
     if(games[i].preview)games[i].preview!(ctx)
@@ -133,14 +193,15 @@ function gamePage(info:GameInfo,moveFocus:boolean){
   const leftActions=info.actions.filter(([action])=>directions.has(action)||action==='duck')
   const rightActions=info.actions.filter(action=>!leftActions.includes(action))
   const buttons=(actions:GameInfo['actions'])=>actions.map(([a,title])=>'<button type="button" data-action="'+a+'" aria-label="'+(directions.has(a)?'Move '+a:title)+'">'+title+'</button>').join('')
-  app.innerHTML=header(false)+'<main class="shell game-page"><a class="back" href="/" data-route>← BACK TO ARCADE</a>'+
-    '<div class="game-title"><div><span>'+info.genre+'</span><h1 tabindex="-1">'+info.title+'</h1></div><button type="button" class="outline pause" disabled>'+icon('pause')+' Pause</button></div>'+
-    '<div class="cabinet" style="--ratio:'+info.width/info.height+'"><div class="screen"><canvas class="game-canvas" width="'+info.width+'" height="'+info.height+'" aria-label="'+info.title+' gameplay"></canvas>'+
-    '<div class="overlay"></div></div><div class="hud" aria-label="Game status"></div>'+
-    '<div class="touch" role="group" aria-label="Touch controls"><div class="movement'+(leftActions.length===4?' dpad':'')+'" role="group" aria-label="Movement">'+buttons(leftActions)+'</div><div class="actions" role="group" aria-label="Game actions">'+buttons(rightActions)+'</div></div></div>'+
+  app.innerHTML=header(false)+'<main class="shell game-page" style="--ratio:'+info.width/info.height+'">'+
+    '<div class="game-title"><div><div class="game-eyebrow"><a class="back" href="/" data-route>← BACK TO ARCADE</a><span>'+info.genre+'</span></div><h1 tabindex="-1">'+info.title+'</h1></div>'+
+    '<div class="game-tools"><button type="button" class="outline pause" aria-label="Pause" disabled>'+icon('pause')+'<span>Pause</span></button>'+soundButton()+'</div></div>'+
+    '<div class="cabinet"><div class="screen"><canvas class="game-canvas" width="'+info.width+'" height="'+info.height+'" tabindex="-1" aria-label="'+info.title+' gameplay"></canvas></div>'+
+    '<div class="hud" aria-label="Game status"></div>'+
+    '<div class="touch" role="group" aria-label="Touch controls"><div class="movement'+(leftActions.length===4?' dpad':'')+'" role="group" aria-label="Movement">'+buttons(leftActions)+'</div><div class="actions" role="group" aria-label="Game actions">'+buttons(rightActions)+'</div></div><div class="overlay"></div></div>'+
     guide(info,true)+missionStory(chapters[info.slug])+'</main>'+footer
   bindSound()
-  const gamePageElement=app.querySelector<HTMLElement>('.game-page')!
+  const gameTitle=app.querySelector<HTMLDivElement>('.game-title')!
   const canvas=app.querySelector<HTMLCanvasElement>('.game-canvas')!
   const ctx=canvas.getContext('2d')!
   ctx.imageSmoothingEnabled=false
@@ -233,8 +294,9 @@ function gamePage(info:GameInfo,moveFocus:boolean){
     state='playing';clear();stopLoop();renderOverlay(false);enableAudio();frame=requestAnimationFrame(loop)
     gameGuide.open=false
     dossier.open=false
-    pauseButton.blur()
-    if(window.scrollY>gamePageElement.offsetTop)gamePageElement.scrollIntoView({block:'start',behavior:'instant'})
+    canvas.focus({preventScroll:true})
+    // A start button below the fold may have been scrolled into view before activation.
+    if(gameTitle.getBoundingClientRect().top<0)window.scrollTo({top:0,behavior:'instant'})
   }
   function start(){
     stopJingle?.();newBest=false;result=undefined;make();draw();resume()
@@ -302,6 +364,7 @@ function gamePage(info:GameInfo,moveFocus:boolean){
   }
   window.addEventListener('blur',lostFocus,opts)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)lostFocus()},opts)
+  touch.addEventListener('contextmenu',event=>event.preventDefault(),opts)
   touch.addEventListener('pointerdown',event=>{
     if(state!=='playing'||event.button!==0||!(event.target instanceof Element))return
     const button=event.target.closest<HTMLButtonElement>('button[data-action]')

@@ -136,9 +136,12 @@ export const maze:GameInfo={
  guide:{
   touch:'Steer with the D-pad. Tap Capture when a hero has green brackets.',
   steps:[
-   'Doom keeps moving until he reaches a wall. Press a direction before a junction to turn there, or press the opposite direction to reverse immediately.',
-   'Start with one charge. A trap uses one charge even if it misses. Walk over a green power core for another charge. It refills after three seconds.',
-   'Capture all three heroes before time runs out. A drone hit costs a heart and sends Doom to the safe tile. Heroes you already captured stay captured.'
+   '<strong>Get a second charge.</strong> You have 105 seconds and three hearts. Move right from the S tile in the bottom-left corner to collect the first green core.',
+   '<strong>Plan your turns.</strong> Doom keeps moving until he hits a wall. Tap a direction early to turn at the next opening, or press the opposite direction to reverse immediately.',
+   '<strong>Intercept the patrols.</strong> Look for Human Torch on the left, Captain America in the center and Wolverine on the right. Wait at a junction for Human Torch to slow down between bursts.',
+   '<strong>Time the trap.</strong> Get within about one tile with a clear path. Press Capture once when green brackets appear. A check mark on the portrait confirms the catch.',
+   '<strong>Recover a missed trap.</strong> Each attempt spends one charge. You can carry four. Return to a used core after three seconds or find a fresh one. With zero charges, the targeting brackets disappear.',
+   '<strong>Evade drones.</strong> A hit costs one heart and sends you back to S with about four seconds of protection. Your captures stay checked. Catch all three before time or hearts run out to record a clear time.'
   ]
  },
  actions:[['up','▲'],['left','◀'],['down','▼'],['right','▶'],['fire','Capture']],width:483,height:345,
